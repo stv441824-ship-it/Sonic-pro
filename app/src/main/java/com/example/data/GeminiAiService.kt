@@ -10,10 +10,13 @@ import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
@@ -49,6 +52,17 @@ data class GeminiCandidate(
     val content: GeminiContent?
 )
 
+@JsonClass(generateAdapter = true)
+data class GeminiModelsListResponse(
+    val models: List<GeminiModelInfo>?
+)
+
+@JsonClass(generateAdapter = true)
+data class GeminiModelInfo(
+    val name: String,
+    val supportedGenerationMethods: List<String>?
+)
+
 /**
  * Structured JSON schema returned by Gemini for "Make Sound with Words".
  * Includes 10-band EQ gains, DSP rack settings, 8D spatial audio parameters, and reverb preset.
@@ -82,11 +96,17 @@ data class GeminiVoiceEq31Dto(
 )
 
 interface GeminiRestApi {
-    @POST("v1beta/models/gemini-2.5-flash:generateContent")
+    @POST("v1beta/models/{model}:generateContent")
     suspend fun generateSoundPreset(
+        @Path("model") model: String,
         @Query("key") apiKey: String,
         @Body request: GeminiGenerateRequest
     ): GeminiGenerateResponse
+
+    @GET("v1beta/models")
+    suspend fun listModels(
+        @Query("key") apiKey: String
+    ): GeminiModelsListResponse
 }
 
 class GeminiAiService {
@@ -97,6 +117,17 @@ class GeminiAiService {
 
     private val presetAdapter = moshi.adapter(GeminiSoundPresetDto::class.java)
     private val voiceEqAdapter = moshi.adapter(GeminiVoiceEq31Dto::class.java)
+
+    @Volatile
+    private var cachedWorkingModel: String? = null
+
+    private val defaultCandidateModels = listOf(
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-1.5-flash-latest",
+        "gemini-1.5-flash"
+    )
 
     private val api: GeminiRestApi by lazy {
         val client = OkHttpClient.Builder()
@@ -110,6 +141,70 @@ class GeminiAiService {
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
             .create(GeminiRestApi::class.java)
+    }
+
+    private suspend fun executeWithModelFallback(
+        cleanApiKey: String,
+        request: GeminiGenerateRequest
+    ): GeminiGenerateResponse {
+        val tried = LinkedHashSet<String>()
+        val initialQueue = buildList {
+            cachedWorkingModel?.let { add(it) }
+            addAll(defaultCandidateModels)
+        }.distinct()
+
+        var lastHttp404: HttpException? = null
+        for (modelId in initialQueue) {
+            tried.add(modelId)
+            try {
+                val res = api.generateSoundPreset(model = modelId, apiKey = cleanApiKey, request = request)
+                cachedWorkingModel = modelId
+                return res
+            } catch (e: HttpException) {
+                if (e.code() == 404) {
+                    lastHttp404 = e
+                    continue
+                }
+                val errBody = runCatching { e.response()?.errorBody()?.string() }.getOrNull()
+                throw IllegalStateException("Gemini API error (${e.code()}): ${errBody?.take(180) ?: e.message()}")
+            }
+        }
+
+        // Fallback: query v1beta/models to auto-discover active generateContent models for this API key
+        val discovered = runCatching {
+            api.listModels(cleanApiKey).models.orEmpty()
+                .filter { info ->
+                    info.supportedGenerationMethods?.contains("generateContent") == true
+                }
+                .map { it.name.removePrefix("models/") }
+                .sortedByDescending { name ->
+                    when {
+                        name.contains("flash", ignoreCase = true) -> 2
+                        name.contains("gemini", ignoreCase = true) -> 1
+                        else -> 0
+                    }
+                }
+        }.getOrDefault(emptyList())
+
+        for (modelId in discovered) {
+            if (!tried.add(modelId)) continue
+            try {
+                val res = api.generateSoundPreset(model = modelId, apiKey = cleanApiKey, request = request)
+                cachedWorkingModel = modelId
+                return res
+            } catch (e: HttpException) {
+                if (e.code() == 404) {
+                    lastHttp404 = e
+                    continue
+                }
+                val errBody = runCatching { e.response()?.errorBody()?.string() }.getOrNull()
+                throw IllegalStateException("Gemini API error (${e.code()}): ${errBody?.take(180) ?: e.message()}")
+            }
+        }
+
+        throw IllegalStateException(
+            "No supported Gemini model found for this API key (HTTP 404). Please verify your Gemini API key in Settings."
+        )
     }
 
     suspend fun generatePresetFromWords(
@@ -142,8 +237,8 @@ class GeminiAiService {
                 User request: "$prompt"
             """.trimIndent()
 
-            val response = api.generateSoundPreset(
-                apiKey = apiKey.trim(),
+            val response = executeWithModelFallback(
+                cleanApiKey = apiKey.trim().trim('"'),
                 request = GeminiGenerateRequest(
                     contents = listOf(GeminiContent(parts = listOf(GeminiPart(systemPrompt)))),
                     generationConfig = GeminiGenerationConfig(
@@ -230,8 +325,8 @@ class GeminiAiService {
                 Spoken command: "$spokenCommand"
             """.trimIndent()
 
-            val response = api.generateSoundPreset(
-                apiKey = apiKey.trim(),
+            val response = executeWithModelFallback(
+                cleanApiKey = apiKey.trim().trim('"'),
                 request = GeminiGenerateRequest(
                     contents = listOf(GeminiContent(parts = listOf(GeminiPart(systemInstruction)))),
                     generationConfig = GeminiGenerationConfig(
