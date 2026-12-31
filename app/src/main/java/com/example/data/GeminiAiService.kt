@@ -122,11 +122,17 @@ class GeminiAiService {
     private var cachedWorkingModel: String? = null
 
     private val defaultCandidateModels = listOf(
+        "gemini-3-flash-preview",
         "gemini-2.5-flash",
-        "gemini-2.0-flash",
         "gemini-2.5-flash-lite",
-        "gemini-1.5-flash-latest",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite",
         "gemini-1.5-flash"
+    )
+
+    private val excludedModelTokens = listOf(
+        "tts", "image", "imagen", "veo", "embedding", "robotics",
+        "computer-use", "audio", "live", "dialog", "aqa", "lyria"
     )
 
     private val api: GeminiRestApi by lazy {
@@ -153,7 +159,7 @@ class GeminiAiService {
             addAll(defaultCandidateModels)
         }.distinct()
 
-        var lastHttp404: HttpException? = null
+        var lastErrorMsg: String? = null
         for (modelId in initialQueue) {
             tried.add(modelId)
             try {
@@ -161,27 +167,38 @@ class GeminiAiService {
                 cachedWorkingModel = modelId
                 return res
             } catch (e: HttpException) {
-                if (e.code() == 404) {
-                    lastHttp404 = e
+                val errBody = runCatching { e.response()?.errorBody()?.string() }.getOrNull().orEmpty()
+                if (errBody.contains("API_KEY_INVALID", ignoreCase = true) ||
+                    errBody.contains("API key not valid", ignoreCase = true)
+                ) {
+                    throw IllegalStateException("Invalid Gemini API key. Please check your key in Settings.")
+                }
+                if (e.code() == 404 || e.code() == 400) {
+                    lastErrorMsg = "($modelId -> HTTP ${e.code()})"
                     continue
                 }
-                val errBody = runCatching { e.response()?.errorBody()?.string() }.getOrNull()
-                throw IllegalStateException("Gemini API error (${e.code()}): ${errBody?.take(180) ?: e.message()}")
+                throw IllegalStateException("Gemini API error (${e.code()}): ${errBody.take(180).ifBlank { e.message() }}")
             }
         }
 
-        // Fallback: query v1beta/models to auto-discover active generateContent models for this API key
+        // Fallback: query v1beta/models to auto-discover active text-generation Gemini models
         val discovered = runCatching {
             api.listModels(cleanApiKey).models.orEmpty()
                 .filter { info ->
                     info.supportedGenerationMethods?.contains("generateContent") == true
                 }
                 .map { it.name.removePrefix("models/") }
-                .sortedByDescending { name ->
+                .filter { id ->
+                    val lower = id.lowercase()
+                    lower.contains("gemini") && excludedModelTokens.none { lower.contains(it) }
+                }
+                .sortedByDescending { id ->
+                    val lower = id.lowercase()
                     when {
-                        name.contains("flash", ignoreCase = true) -> 2
-                        name.contains("gemini", ignoreCase = true) -> 1
-                        else -> 0
+                        lower.contains("flash") && !lower.contains("lite") -> 4
+                        lower.contains("flash") -> 3
+                        lower.contains("pro") -> 2
+                        else -> 1
                     }
                 }
         }.getOrDefault(emptyList())
@@ -193,17 +210,17 @@ class GeminiAiService {
                 cachedWorkingModel = modelId
                 return res
             } catch (e: HttpException) {
-                if (e.code() == 404) {
-                    lastHttp404 = e
+                val errBody = runCatching { e.response()?.errorBody()?.string() }.getOrNull().orEmpty()
+                if (e.code() == 404 || e.code() == 400) {
+                    lastErrorMsg = "($modelId -> HTTP ${e.code()}): ${errBody.take(140)}"
                     continue
                 }
-                val errBody = runCatching { e.response()?.errorBody()?.string() }.getOrNull()
-                throw IllegalStateException("Gemini API error (${e.code()}): ${errBody?.take(180) ?: e.message()}")
+                throw IllegalStateException("Gemini API error (${e.code()}): ${errBody.take(180).ifBlank { e.message() }}")
             }
         }
 
         throw IllegalStateException(
-            "No supported Gemini model found for this API key (HTTP 404). Please verify your Gemini API key in Settings."
+            "No compatible Gemini text model available for this API key ${lastErrorMsg ?: "(HTTP 404)"}."
         )
     }
 
