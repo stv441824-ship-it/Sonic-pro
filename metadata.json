@@ -1,0 +1,6 @@
+{
+  "name": "Sonic 31 Pro",
+  "description": "System-wide 31-band Equalizer, Parametric EQ, 8D Spatial Audio Engine, Sound FX Rack, AutoEQ Headphone Profiles, and Gemini AI Sound Designer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

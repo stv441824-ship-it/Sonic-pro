@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Sonic 31 Pro</string>
+    <string name="notification_listener_label">Sonic 31 Pro Track Sync</string>
+    <string name="qs_tile_label">Sonic 31 EQ</string>
+    <string name="widget_small_label">Sonic 31 Mini</string>
+    <string name="widget_large_label">Sonic 31 Studio</string>
+    <string name="service_notification_channel_name">Audio Engine Service</string>
+    <string name="service_notification_channel_desc">Keeps Sonic 31 Pro Equalizer and 8D Spatial DSP attached system-wide.</string>
+    <string name="reminder_notification_channel_name">Ear Wellness Reminders</string>
+    <string name="reminder_notification_channel_desc">Healthy listening time reminders and ear-rest alerts.</string>
+    <string name="tab_equalizer">EQ</string>
+    <string name="tab_sound_fx">Sound FX</string>
+    <string name="tab_presets">Presets</string>
+    <string name="tab_auto_switch">Auto</string>
+    <string name="tab_settings">Settings</string>
+    <string name="speaker_8d_badge">Best experienced with headphones</string>
+</resources>

@@ -1,0 +1,36 @@
+name	brand	type	preamp	band31	band62	band125	band250	band500	band1k	band2k	band4k	band8k	band16k
+Sony WH-1000XM5 (Harman)	Sony	Over-Ear ANC	-4.5	-5.8	-4.2	-2.4	0.8	1.6	2.2	1.4	2.8	1.9	0.5
+Sony WH-1000XM4 (Harman)	Sony	Over-Ear ANC	-4.8	-6.2	-4.5	-2.8	0.6	1.9	2.4	1.8	2.5	2.1	1.2
+Apple AirPods Pro 2 (USB-C)	Apple	IEM ANC	-2.4	1.4	0.9	-0.4	-0.8	0.5	1.1	0.6	1.7	-0.8	1.2
+Apple AirPods Max	Apple	Over-Ear ANC	-3.6	-1.2	-0.6	-1.1	1.2	1.8	0.4	2.6	3.2	0.8	-1.4
+Sennheiser HD 600	Sennheiser	Open-Back	-4.2	4.8	3.2	1.4	-0.6	-0.8	-0.4	-1.2	-1.8	0.6	2.1
+Sennheiser HD 650	Sennheiser	Open-Back	-4.5	4.9	3.5	1.2	-1.4	-1.1	-0.2	0.4	1.2	1.8	2.4
+Sennheiser HD 800S	Sennheiser	Open-Back	-4.6	4.5	3.0	1.1	-0.4	-0.9	-0.5	1.4	-3.8	-2.6	1.2
+Beyerdynamic DT 770 Pro (80 Ohm)	Beyerdynamic	Closed-Back	-4.4	-1.5	-1.8	-0.6	2.4	1.2	0.4	1.8	-3.6	-4.2	1.4
+Beyerdynamic DT 990 Pro (250 Ohm)	Beyerdynamic	Open-Back	-4.8	3.2	1.4	-1.6	-1.2	0.6	0.9	1.5	-3.2	-5.4	-1.8
+Audio-Technica ATH-M50x	Audio-Technica	Closed-Back	-3.8	-2.4	-2.1	-1.2	0.8	1.4	-0.6	1.8	-1.9	-1.4	0.8
+Bose QuietComfort Ultra	Bose	Over-Ear ANC	-4.0	-3.8	-2.6	-1.4	1.1	1.5	1.8	1.2	2.1	1.4	0.9
+Samsung Galaxy Buds2 Pro	Samsung	IEM ANC	-2.9	-1.6	-0.8	-0.4	1.2	0.9	-0.3	-1.8	-2.6	0.8	1.5
+Samsung Galaxy Buds3 Pro	Samsung	IEM ANC	-2.6	-1.2	-0.9	0.2	0.8	1.1	0.6	-1.4	-1.8	1.2	1.1
+Moondrop Blessing 3	Moondrop	Hybrid IEM	-2.8	2.4	1.6	0.4	-0.5	0.2	-0.8	-1.4	0.6	-0.9	1.8
+Moondrop Chu II	Moondrop	Dynamic IEM	-2.5	-1.4	-0.6	0.3	0.8	0.5	-0.4	-1.2	-1.6	0.9	1.4
+Truthear x Crinacle Zero:Red	Truthear	Dual DD IEM	-1.9	1.6	0.9	0.2	-0.3	0.4	-0.2	-0.8	0.9	-0.5	1.1
+Nothing Ear (2024)	Nothing	IEM ANC	-3.4	-3.2	-2.1	-0.8	1.1	1.3	0.7	1.4	-1.6	-2.1	0.9
+Beats Studio Pro	Beats	Over-Ear ANC	-4.1	-2.6	-1.9	-0.5	1.4	2.1	1.6	2.2	2.8	1.9	1.2
+AKG K371	AKG	Closed-Back	-1.8	-0.6	-0.4	0.2	0.6	0.4	-0.3	0.8	-1.2	0.4	0.8
+Focal Bathys	Focal	Wireless Hi-Fi	-3.1	-1.8	-1.2	-0.6	0.9	1.4	0.5	1.6	-0.8	1.2	1.5
+HiFiMAN Sundara	HiFiMAN	Planar Open	-4.2	4.6	3.1	1.2	-0.4	-0.8	-1.1	2.2	-1.6	-2.2	0.9
+Sony WF-1000XM5	Sony	IEM ANC	-3.5	-2.8	-1.9	-0.6	0.9	1.6	2.1	1.8	2.4	1.1	0.4
+JBL Tune 760NC	JBL	Over-Ear ANC	-3.7	-3.4	-2.2	-0.9	1.2	1.7	1.1	1.5	-1.2	0.6	1.1
+Google Pixel Buds Pro 2	Google	IEM ANC	-2.8	-2.1	-1.4	-0.3	0.9	1.2	0.8	-0.9	1.6	0.7	1.2
+OnePlus Buds Pro 3	OnePlus	IEM ANC	-3.6	-3.5	-2.4	-0.7	1.3	1.6	0.9	-1.1	-1.9	1.1	0.8
+Shure SE215	Shure	Stage IEM	-4.4	-2.2	-1.8	-0.9	-0.6	0.8	1.6	2.9	3.8	4.2	3.6
+Koss Porta Pro	Koss	On-Ear Retro	-4.1	3.4	1.2	-2.6	-2.1	-0.4	1.4	2.2	2.8	3.1	2.4
+Apple EarPods (USB-C)	Apple	Open Earbud	-5.2	5.8	4.4	1.8	-1.2	-1.6	-0.8	-1.9	-2.4	1.2	2.8
+Sennheiser Momentum 4	Sennheiser	Over-Ear ANC	-4.3	-4.6	-3.4	-1.5	1.1	1.7	1.4	1.6	1.9	1.2	0.7
+Marshall Major IV	Marshall	On-Ear	-4.6	-4.1	-3.2	-1.9	-0.8	1.4	2.2	2.6	1.8	-1.4	1.2
+Skullcandy Crusher Evo	Skullcandy	Bass Heavy	-5.8	-6.5	-5.8	-3.6	0.8	2.4	2.9	2.6	2.2	1.4	1.8
+Philips SHP9500	Philips	Open-Back	-4.7	5.1	3.6	1.5	-0.8	-0.9	-0.3	0.8	-2.4	-2.8	1.1
+Meze 99 Classics	Meze	Closed-Back	-4.4	-4.8	-3.9	-2.6	-0.9	1.2	1.8	2.1	1.6	-0.8	1.4
+7Hz Timeless	7Hz	Planar IEM	-2.7	-1.6	-1.1	-0.4	0.8	1.2	0.4	-0.9	-2.1	-1.4	1.2
+Simgot EM6L	Simgot	Hybrid IEM	-2.4	0.8	0.4	-0.2	0.3	0.9	0.6	-1.8	-2.2	0.7	1.3
